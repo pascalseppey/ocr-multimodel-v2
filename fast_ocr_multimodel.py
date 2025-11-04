@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 OCR Multi-Modèle Ultra Rapide
-Utilise 3 modèles spécialisés en parallèle: a-z, A-Z, 0-9
+Utilise 4 modèles spécialisés en parallèle: a-z, A-Z, 0-9, caractères spéciaux
 """
 
 import pickle
@@ -37,12 +37,13 @@ class SimpleCNN:
 
 
 class MultiModelOCR:
-    """OCR avec 3 modèles spécialisés en parallèle"""
+    """OCR avec 4 modèles spécialisés en parallèle"""
 
     def __init__(self,
                  lowercase_model='model_lowercase_v2.pkl',
                  uppercase_model='model_uppercase_v2.pkl',
-                 digits_model='model_digits_v2.pkl'):
+                 digits_model='model_digits_v2.pkl',
+                 special_model='model_special_v2.pkl'):
 
         print("="*70)
         print("🚀 CHARGEMENT OCR MULTI-MODÈLE")
@@ -84,6 +85,17 @@ class MultiModelOCR:
             print(f"✅ Modèle chiffres chargé: {digits_model}")
         else:
             print(f"⚠️  Modèle chiffres manquant: {digits_model}")
+
+        # Special characters (18 caractères: .,:;!?'"()-/&£$%@#)
+        if os.path.exists(special_model):
+            model = SimpleCNN(num_classes=18)
+            with open(special_model, 'rb') as f:
+                model.params = pickle.load(f)
+            self.models['special'] = model
+            self.chars['special'] = list('.,:;!?\'"()-/&£$%@#')
+            print(f"✅ Modèle caractères spéciaux chargé: {special_model}")
+        else:
+            print(f"⚠️  Modèle caractères spéciaux manquant: {special_model}")
 
         if not self.models:
             print("❌ Aucun modèle chargé!")
@@ -283,7 +295,8 @@ def main():
     ocr = MultiModelOCR(
         lowercase_model='model_lowercase_v2.pkl',
         uppercase_model='model_uppercase_v2.pkl',
-        digits_model='model_digits_v2.pkl'
+        digits_model='model_digits_v2.pkl',
+        special_model='model_special_v2.pkl'
     )
 
     # PDFs de test
